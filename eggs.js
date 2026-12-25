@@ -68,6 +68,9 @@
     var dna = shape("path", "egg-strand", {});
     shape("line", "egg-surface", { x1: 8, x2: 72, y1: 123, y2: 123 });
     var ball = shape("circle", "egg-bead", { cx: 40, r: 9 });
+    // DNA and bead share a group, so they can leave the surface together
+    var flyer = shape("g", "egg-flyer", {});
+    flyer.append(dna, ball);
     var readout = el("span", "egg-readout");
     readout.setAttribute("aria-live", "polite");
     tether.append(readout, scene);
@@ -100,7 +103,7 @@
           Math.min(BASE - 3, BASE + (top - BASE) * s + env * (7 * Math.sin(6 * Math.PI * s) + 4 * Math.sin(4 * Math.PI * s + 2)))
         ]);
       }
-      dna.setAttribute("d", pts.map(function (p, i) {
+      if (!lost) dna.setAttribute("d", pts.map(function (p, i) {
         return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
       }).join(""));
       if (!lost) ball.setAttribute("cy", BASE - cur);
@@ -109,18 +112,17 @@
     };
     var tick = function () {
       frame = null;
-      // After rupture the loose end of the DNA recoils, whatever the magnets do
-      var goal = lost ? 0 : equilibrium(applied());
+      var goal = equilibrium(applied());
       z += (goal - z) * slow;
       if (Math.abs(goal - z) < 0.001) z = goal;
       draw();
       if (!lost && force(z) > 65) {
-        // The bead flies off to the magnets and does not come back
+        // The dig/anti-dig bond at the surface breaks: bead and DNA fly off together
         lost = true;
         tether.classList.add("lost");
         readout.textContent = "Tether lost.";
       }
-      if (lost ? z > 0 : z !== goal) frame = requestAnimationFrame(tick);
+      if (!lost && z !== goal) frame = requestAnimationFrame(tick);
     };
     var move = function (m) {
       mag = Math.min(1, Math.max(0, m));
@@ -130,7 +132,7 @@
       }
       magnets.setAttribute("aria-valuetext", readout.textContent);
       draw();
-      if (!frame) frame = requestAnimationFrame(tick);
+      if (!lost && !frame) frame = requestAnimationFrame(tick);
     };
     // Screen pixels per unit of magnet travel
     var px = function () { return TRAVEL * scene.getBoundingClientRect().height / 132; };
