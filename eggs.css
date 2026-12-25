@@ -20,18 +20,14 @@ footer p { display: flex; align-items: center; }
 .egg-dna.on { visibility: visible; }
 .egg-dna path { fill: none; stroke: var(--accent); stroke-width: 1.2; }
 
-.egg-turner {
-  position: fixed; right: 20px; bottom: 64px; display: flex; align-items: center; gap: 8px;
-  color: var(--accent); opacity: 0; pointer-events: none; transition: opacity .3s;
-}
-.egg-turner.on { opacity: 1; }
-.egg-turner .glyph { display: inline-block; font-size: 2rem; line-height: 1; transition: transform .5s; }
+.egg-word { display: inline-block; white-space: nowrap; }
+.egg-glyph { display: inline-block; transition: transform .6s ease-in-out; }
 
 .egg-melt span { display: inline-block; transition: transform 1.2s ease-in; }
 .p-title a:hover .egg-melt span { transform: translateY(var(--drip)) scaleY(1.15); }
 
 @media (prefers-reduced-motion: reduce) {
   .egg-dot span { transform: none !important; }
-  .egg-turner .glyph, .egg-melt span { transition: none; }
+  .egg-glyph, .egg-melt span { transition: none; }
   .p-title a:hover .egg-melt span { transform: none; }
 }
