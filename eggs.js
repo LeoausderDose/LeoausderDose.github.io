@@ -194,31 +194,42 @@
     });
   }
 
-  // Type "hv": two quarter turns, always clockwise
-  var typed = "", angle = 0, busy = false, turner, hide;
-  document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
-    typed = (typed + e.key.toLowerCase()).slice(-2);
-    if (typed !== "hv" || busy) return;
-    busy = true;
-    clearTimeout(hide);
-    if (!turner) {
-      turner = el("div", "egg-turner");
-      turner.append(el("span", "glyph", "\u2191"), el("span", "step"));
-      document.body.appendChild(turner);
-      turner.offsetWidth; // start the first rotation from 0 degrees
-    }
-    var step = function (label) {
-      angle += 90;
-      turner.firstChild.style.transform = "rotate(" + angle + "deg)";
-      turner.lastChild.textContent = label;
+  // Type "hv" and the letters of the name turn, always clockwise.
+  // Two half turns make a full circle.
+  var name = document.querySelector(".hero h1");
+  if (name) {
+    var letters = [], typed = "", angle = 0, busy = false;
+    var text = name.textContent.trim();
+    name.setAttribute("aria-label", text);
+    name.textContent = "";
+    text.split(" ").forEach(function (word, i) {
+      if (i) name.appendChild(document.createTextNode(" "));
+      var w = el("span", "egg-word");
+      w.setAttribute("aria-hidden", "true");
+      word.split("").forEach(function (c) {
+        var s = el("span", "egg-glyph", c);
+        letters.push(s);
+        w.appendChild(s);
+      });
+      name.appendChild(w);
+    });
+    var step = function () {
+      angle += 180;
+      letters.forEach(function (s, i) {
+        s.style.transitionDelay = i * 50 + "ms";
+        s.style.transform = "rotate(" + angle + "deg)";
+      });
     };
-    turner.classList.add("on");
-    step("h\u03bd");
-    setTimeout(function () { step("\u0394"); }, 1100);
-    setTimeout(function () { busy = false; }, 1700);
-    hide = setTimeout(function () { turner.classList.remove("on"); }, 3500);
-  });
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+      typed = (typed + e.key.toLowerCase()).slice(-2);
+      if (typed !== "hv" || busy) return;
+      busy = true;
+      step();
+      setTimeout(step, 1800);
+      setTimeout(function () { busy = false; }, 3200);
+    });
+  }
 
   // Melting point: the letters drip on hover
   var link = document.querySelector('.p-title a[href*="2024GL109751"]');
