@@ -10,6 +10,17 @@
   color-scheme: dark;
 }
 
+/* Helles Design, per Knopf in der Navigation */
+:root[data-theme="light"] {
+  --bg: #eef3fa;
+  --surface: #dfe8f4;
+  --fg: #14213a;
+  --muted: #4e607e;
+  --rule: #c5d3e8;
+  --accent: #2b5ca3;
+  color-scheme: light;
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -40,7 +51,7 @@ header nav a:hover { color: var(--fg); }
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 48px;
-  align-items: end;
+  align-items: start;
   padding-top: 72px;
   padding-bottom: 56px;
 }
@@ -53,18 +64,6 @@ header nav a:hover { color: var(--fg); }
 /* Abschnitte */
 #papers, #news { border-top: 1px solid var(--rule); padding-top: 48px; padding-bottom: 48px; }
 h2 { font-size: 2rem; margin-bottom: 24px; }
-
-/* Filter */
-.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
-.filters button {
-  font: inherit;
-  font-size: .85em;
-  color: var(--muted);
-  background: none;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  padding: 2px 12px;
-}
 
 /* Publikationen */
 .papers { list-style: none; margin: 0; padding: 0; }
@@ -83,7 +82,9 @@ h2 { font-size: 2rem; margin-bottom: 24px; }
 .me { color: var(--fg); font-weight: 600; }
 .p-tldr { margin: 0 0 8px; }
 .p-links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85em; }
-.p-thumb img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--surface); border-radius: 4px; }
+.p-thumb { margin: 0; align-self: start; }
+.p-thumb img { display: block; width: 100%; height: auto; background: #fff; border-radius: 4px; }
+.p-thumb figcaption { color: var(--muted); font-size: .7em; margin-top: 4px; }
 
 /* News */
 .news { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 28px; margin: 0; }
@@ -103,3 +104,16 @@ footer { color: var(--muted); font-size: .85em; padding-top: 16px; padding-botto
 /* Kontakt-Icons */
 .contact a { display: inline-flex; align-items: center; gap: 7px; }
 .icon { width: 1.1em; height: 1.1em; flex: none; }
+
+/* Theme-Knopf */
+#theme-btn {
+  font: inherit;
+  font-size: .85em;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+#theme-btn:hover { color: var(--fg); border-color: var(--muted); }

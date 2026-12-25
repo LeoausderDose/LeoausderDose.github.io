@@ -6,6 +6,10 @@
   <meta name="description" content="Leonhard Schatt: PhD researcher in single-molecule biophysics at the University of Augsburg.">
   <title>Leonhard Schatt</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply a saved light theme before the page is drawn (avoids a flash)
+    try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
+  </script>
 </head>
 <body>
 
@@ -13,6 +17,7 @@
     <nav aria-label="Sections">
       <a href="#papers">Publications</a>
       <a href="#news">News</a>
+      <button type="button" id="theme-btn" aria-label="Switch between dark and light theme">◐ Theme</button>
     </nav>
   </header>
 
@@ -24,15 +29,15 @@
         <div class="bio">
           <p class="lede">I am a PhD researcher at the University of Augsburg, where I use magnetic tweezers to investigate forces at the single-molecule level.</p>
           <p>Before my PhD, I completed a Master's degree in Physics alongside the Elite Study Program “Macromolecular Science”. During my studies, I spent time at ENS de Lyon and Lawrence Berkeley National Laboratory for coursework and research.</p>
+          <p>I am grateful to my mentors and collaborators, especially Prof. Jan Lipfert, Prof. Eva M. Herzig, Prof. Felix Pithan, Dr. Fabian Eller, Dr. Stefanie Pritzl and Dr. Alptuğ Ulugöl. You have been and are shaping the way I think and work as a scientist.</p>
         </div>
         <div class="contact">
           <!-- Icons: Font Awesome Free 7.3.1 (fontawesome.com), CC BY 4.0 -->
-          <!-- TODO: add Google Scholar and ORCID URLs -->
-          <a href="#"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M390.9 298.5s0 .1 .1 .1c9.2 19.4 14.4 41.1 14.4 64-.1 82.5-66.9 149.4-149.4 149.4S106.7 445.1 106.7 362.7c0-22.9 5.2-44.6 14.4-64 1.7-3.6 3.6-7.2 5.6-10.7 4.4-7.6 9.4-14.7 15-21.3 27.4-32.6 68.5-53.3 114.4-53.3 33.6 0 64.6 11.1 89.6 29.9 9.1 6.9 17.4 14.7 24.8 23.5 5.6 6.6 10.6 13.8 15 21.3 2 3.4 3.8 7 5.5 10.5l-.1-.1zm26.4-18.8c-30.1-58.4-91-98.4-161.3-98.4s-131.2 40-161.3 98.4l-94.7-77 256-202.7 256 202.7-94.7 77.1 0-.1z"/></svg>Google Scholar</a>
-          <a href="#"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M294.7 188.2l-45.9 0 0 153.8 47.5 0c67.6 0 83.1-51.3 83.1-76.9 0-41.6-26.5-76.9-84.7-76.9zM256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496zM175.2 368.8l-29.8 0 0-207.5 29.8 0 0 207.5zM160.3 98.5a19.6 19.6 0 1 1 0 39.2 19.6 19.6 0 1 1 0-39.2zM300 369l-81 0 0-207.7 80.6 0c76.7 0 110.4 54.8 110.4 103.9 0 53.3-41.7 103.9-110 103.9z"/></svg>ORCID</a>
+          <a href="https://scholar.google.com/citations?user=eMF_s9YAAAAJ&amp;hl=en"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M390.9 298.5s0 .1 .1 .1c9.2 19.4 14.4 41.1 14.4 64-.1 82.5-66.9 149.4-149.4 149.4S106.7 445.1 106.7 362.7c0-22.9 5.2-44.6 14.4-64 1.7-3.6 3.6-7.2 5.6-10.7 4.4-7.6 9.4-14.7 15-21.3 27.4-32.6 68.5-53.3 114.4-53.3 33.6 0 64.6 11.1 89.6 29.9 9.1 6.9 17.4 14.7 24.8 23.5 5.6 6.6 10.6 13.8 15 21.3 2 3.4 3.8 7 5.5 10.5l-.1-.1zm26.4-18.8c-30.1-58.4-91-98.4-161.3-98.4s-131.2 40-161.3 98.4l-94.7-77 256-202.7 256 202.7-94.7 77.1 0-.1z"/></svg>Google Scholar</a>
+          <a href="https://orcid.org/0009-0001-5367-5330"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M294.7 188.2l-45.9 0 0 153.8 47.5 0c67.6 0 83.1-51.3 83.1-76.9 0-41.6-26.5-76.9-84.7-76.9zM256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496zM175.2 368.8l-29.8 0 0-207.5 29.8 0 0 207.5zM160.3 98.5a19.6 19.6 0 1 1 0 39.2 19.6 19.6 0 1 1 0-39.2zM300 369l-81 0 0-207.7 80.6 0c76.7 0 110.4 54.8 110.4 103.9 0 53.3-41.7 103.9-110 103.9z"/></svg>ORCID</a>
           <a href="https://www.linkedin.com/in/leonhard-schatt-68a264261/"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M416 32L31.9 32C14.3 32 0 46.5 0 64.3L0 447.7C0 465.5 14.3 480 31.9 480L416 480c17.6 0 32-14.5 32-32.3l0-383.4C448 46.5 433.6 32 416 32zM135.4 416l-66.4 0 0-213.8 66.5 0 0 213.8-.1 0zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77zM384.3 416l-66.4 0 0-104c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9l0 105.8-66.4 0 0-213.8 63.7 0 0 29.2 .9 0c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9l0 117.2z"/></svg>LinkedIn</a>
           <a href="https://github.com/LeoausderDose"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5l0 52C323 491.5 335.5 500 350.5 494 441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5l0-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21z"/></svg>GitHub</a>
-          <a href="mailto:name@example.com"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M48 64c-26.5 0-48 21.5-48 48 0 15.1 7.1 29.3 19.2 38.4l208 156c17.1 12.8 40.5 12.8 57.6 0l208-156c12.1-9.1 19.2-23.3 19.2-38.4 0-26.5-21.5-48-48-48L48 64zM0 196L0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-188-198.4 148.8c-34.1 25.6-81.1 25.6-115.2 0L0 196z"/></svg>Email</a>
+          <a href="mailto:leonhard.schatt@uni-a.de"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M48 64c-26.5 0-48 21.5-48 48 0 15.1 7.1 29.3 19.2 38.4l208 156c17.1 12.8 40.5 12.8 57.6 0l208-156c12.1-9.1 19.2-23.3 19.2-38.4 0-26.5-21.5-48-48-48L48 64zM0 196L0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-188-198.4 148.8c-34.1 25.6-81.1 25.6-115.2 0L0 196z"/></svg>leonhard.schatt@uni-a.de</a>
         </div>
       </div>
       <figure class="portrait">
@@ -42,30 +47,39 @@
 
     <section id="papers">
       <h2>Publications</h2>
-      <div class="filters" role="group" aria-label="Filter publications">
-        <button type="button">All</button>
-        <button type="button">Topic 1</button>
-        <button type="button">Topic 2</button>
-      </div>
       <ol class="papers">
         <li class="paper">
           <div class="p-meta">
-            <span class="venue">Journal or conference</span>
+            <span class="venue">bioRxiv (preprint)</span>
             2026
           </div>
           <div>
-            <h3 class="p-title"><a href="#">Publication title</a></h3>
-            <p class="p-authors">Author list, <span class="me">Leonhard Schatt</span></p>
-            <p class="p-tldr">Short summary of the publication.</p>
+            <h3 class="p-title"><a href="https://doi.org/10.64898/2026.10.17.759816">CALISTO: A Standardized and Open-Source Software for Magnetic Tweezer Force Calibration</a></h3>
+            <p class="p-authors">Stefanie D. Pritzl, Alptuğ Ulugöl, Caroline Körösy, <span class="me">Leonhard R. Schatt</span>, Marek Vlasak, Koen R. Storm, Laura Filion, Jan Lipfert</p>
+            <p class="p-tldr">An open-source framework with a graphical interface for magnetic tweezer force calibration, with automated quality control for drift, tracking errors and irregular bead motion.</p>
             <div class="p-links">
-              <a href="#">arXiv</a>
-              <a href="#">Code</a>
-              <a href="#">BibTeX</a>
+              <a href="https://doi.org/10.64898/2026.10.17.759816">bioRxiv</a>
+              <a href="https://github.com/lipfertlab/calisto">Code</a>
             </div>
           </div>
-          <a class="p-thumb" href="#" tabindex="-1">
-            <img src="assets/home/placeholder.svg" alt="">
-          </a>
+        </li>
+        <li class="paper">
+          <div class="p-meta">
+            <span class="venue">Geophysical Research Letters</span>
+            2024
+          </div>
+          <div>
+            <h3 class="p-title"><a href="https://doi.org/10.1029/2024GL109751">Diurnal Temperature Range Trends Differ Below and Above the Melting Point</a></h3>
+            <p class="p-authors">Felix Pithan, <span class="me">Leonhard Schatt</span></p>
+            <p class="p-tldr">The diurnal temperature range has a minimum near 0 °C: with warming, it shrinks strongly in colder climates and expands in warmer ones.</p>
+            <div class="p-links">
+              <a href="https://doi.org/10.1029/2024GL109751">Paper</a>
+            </div>
+          </div>
+          <figure class="p-thumb">
+            <a href="https://doi.org/10.1029/2024GL109751"><img src="assets/home/pithan2024.png" alt="Diurnal temperature range against average air temperature for Svalbard and Neumayer station, with a minimum near 0 °C"></a>
+            <figcaption>Figure from Pithan &amp; Schatt (2024), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped</figcaption>
+          </figure>
         </li>
       </ol>
     </section>
@@ -73,8 +87,10 @@
     <section id="news">
       <h2>News</h2>
       <dl class="news">
-        <dt>MM/YYYY</dt>
-        <dd>Short news item with <a href="#">Link</a>.</dd>
+        <dt>06/2026</dt>
+        <dd>Participated in the <a href="https://mediatheque.lindau-nobel.org/meetings/2026">75th Lindau Nobel Laureate Meeting</a>.</dd>
+        <dt>06/2026</dt>
+        <dd>Awarded first place in the <a href="https://ubtaktuell.uni-bayreuth.de/en/sustainability-prizes-2026">University of Bayreuth Sustainability Prize</a> for my Master's thesis on solvent compositions for organic photovoltaics.</dd>
       </dl>
     </section>
 
@@ -83,6 +99,15 @@
   <footer>
     <p>&copy; 2026 Leonhard Schatt</p>
   </footer>
+
+  <script>
+    document.getElementById("theme-btn").addEventListener("click", function () {
+      var root = document.documentElement;
+      var light = root.dataset.theme !== "light";
+      if (light) root.dataset.theme = "light"; else delete root.dataset.theme;
+      try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
+    });
+  </script>
 
 </body>
 </html>
