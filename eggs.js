@@ -231,31 +231,127 @@
     });
   }
 
-  // Bead tracking: hovering over the portrait shows rings, a tracking box and x, y, z.
-  // The rings widen with "height", as in a look-up table. The numbers are just for show.
+  // Rotating magnets: circle the pointer three times around the portrait.
+  // The photo dissolves into dots, winds into a DNA helix and comes back.
   var img = document.querySelector(".portrait img");
-  if (img) {
-    var frame = el("span", "egg-frame");
-    img.parentNode.insertBefore(frame, img);
-    var rings = el("span", "egg-rings");
-    var roi = el("span", "egg-roi");
-    var xyz = el("span", "egg-xyz");
-    [rings, roi, xyz].forEach(function (n) { n.setAttribute("aria-hidden", "true"); });
-    frame.append(img, rings, roi, xyz);
-    var track = function (e) {
-      var r = frame.getBoundingClientRect();
-      var x = e.clientX - r.left, y = e.clientY - r.top, z = 1 - y / r.height;
-      frame.style.setProperty("--x", x + "px");
-      frame.style.setProperty("--y", y + "px");
-      frame.style.setProperty("--ring", (7 + 9 * z).toFixed(1) + "px");
-      xyz.textContent = "x " + x.toFixed(0) + "  y " + y.toFixed(0) + "  z " + (0.5 + 3 * z).toFixed(2) + " \u00b5m";
-      frame.classList.add("on");
+  if (img && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var wound = 0, last = null, lastT = 0, running = false;
+
+    var ease = function (t) {
+      t = Math.min(1, Math.max(0, t));
+      return t * t * (3 - 2 * t);
     };
-    var off = function () { frame.classList.remove("on"); };
-    frame.addEventListener("pointermove", track);
-    frame.addEventListener("pointerdown", track);
-    frame.addEventListener("pointerleave", off);
-    frame.addEventListener("pointercancel", off);
+
+    var play = function () {
+      if (!img.complete || !img.naturalWidth) return;
+      running = true;
+      var box = img.getBoundingClientRect(), W = box.width, H = box.height;
+      var M = 60, D = 5, dpr = window.devicePixelRatio || 1;
+
+      // The photo cut into round dots (no pixel reading, so it also works from a local file)
+      var sheet = document.createElement("canvas");
+      sheet.width = Math.round(W); sheet.height = Math.round(H);
+      var s = sheet.getContext("2d");
+      var k = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      s.drawImage(img, (W - img.naturalWidth * k) / 2, (H - img.naturalHeight * k) / 2,
+                  img.naturalWidth * k, img.naturalHeight * k);
+      s.globalCompositeOperation = "destination-in";
+      s.beginPath();
+      for (var cy = D / 2; cy < H; cy += D) {
+        for (var cx = D / 2; cx < W; cx += D) {
+          s.moveTo(cx + D / 2, cy);
+          s.arc(cx, cy, D / 2, 0, 2 * Math.PI);
+        }
+      }
+      s.fill();
+
+      var dots = [];
+      for (var y = 0; y + D <= H; y += D) {
+        for (var x = 0; x + D <= W; x += D) {
+          var u = Math.random(), rung = Math.random() < 0.25;
+          dots.push({
+            x: x, y: y, u: u,
+            strand: Math.random() < 0.5 ? 0 : Math.PI,
+            // rung dots sit on evenly spaced base pairs between the two strands
+            rung: rung ? Math.random() * 2 - 1 : null,
+            ur: (Math.floor(u * 24) + 0.5) / 24,
+            a: Math.random() * 2 * Math.PI, r: 20 + Math.random() * 60,
+            jx: Math.random() * 6 - 3, jy: Math.random() * 6 - 3,
+            delay: Math.random() * 0.6
+          });
+        }
+      }
+
+      var canvas = el("canvas", "egg-art");
+      canvas.width = (W + 2 * M) * dpr; canvas.height = (H + 2 * M) * dpr;
+      canvas.style.width = W + 2 * M + "px";
+      canvas.style.height = H + 2 * M + "px";
+      canvas.style.left = img.offsetLeft - M + "px";
+      canvas.style.top = img.offsetTop - M + "px";
+      canvas.setAttribute("aria-hidden", "true");
+      img.parentNode.appendChild(canvas);
+      var g = canvas.getContext("2d");
+      g.scale(dpr, dpr);
+      img.style.opacity = 0;
+
+      var t0 = performance.now();
+      var frame = function (now) {
+        var t = (now - t0) / 1000;
+        g.clearRect(0, 0, W + 2 * M, H + 2 * M);
+        dots.forEach(function (d) {
+          var cloud = ease((t - d.delay) / 1.4);
+          var helix = ease((t - 1.6 - d.delay) / 1.8);
+          var home = ease((t - 6.6 - d.delay) / 2.2);
+
+          var x = d.x + cloud * d.r * Math.cos(d.a + t * 0.9);
+          var y = d.y + cloud * d.r * Math.sin(d.a + t * 0.9);
+
+          var v = d.rung === null ? d.u : d.ur;
+          var phase = v * 5 * Math.PI + t * 1.6;
+          var side = d.rung === null ? Math.cos(phase + d.strand) : d.rung * Math.cos(phase);
+          var depth = d.rung === null ? Math.sin(phase + d.strand) : d.rung * Math.sin(phase);
+          var hx = W / 2 + W * 0.3 * side + d.jx, hy = v * H + d.jy;
+
+          x += (hx - x) * helix;
+          y += (hy - y) * helix;
+          x += (d.x - x) * home;
+          y += (d.y - y) * home;
+
+          // dots at the back of the helix are smaller and fainter
+          var near = 1 + helix * (1 - home) * depth * 0.45;
+          g.globalAlpha = Math.min(1, 0.35 + 0.65 * near);
+          g.drawImage(sheet, d.x, d.y, D, D, M + x, M + y, D * near * 1.1, D * near * 1.1);
+        });
+        // cross-fade back to the sharp photo
+        var fade = ease((t - 9.2) / 0.8);
+        canvas.style.opacity = 1 - fade;
+        img.style.opacity = fade;
+        if (t < 10) return requestAnimationFrame(frame);
+        canvas.remove();
+        img.style.opacity = "";
+        running = false;
+      };
+      requestAnimationFrame(frame);
+    };
+
+    document.addEventListener("pointermove", function (e) {
+      if (running) return;
+      var r = img.getBoundingClientRect();
+      var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      var dist = Math.hypot(dx, dy);
+      if (dist < r.width * 0.3 || dist > r.width * 1.1) { last = null; wound = 0; return; }
+      var angle = Math.atan2(dy, dx), now = performance.now();
+      if (last !== null && now - lastT < 500) {
+        var step = angle - last;
+        if (step > Math.PI) step -= 2 * Math.PI;
+        if (step < -Math.PI) step += 2 * Math.PI;
+        wound += step;
+      } else {
+        wound = 0;
+      }
+      last = angle; lastT = now;
+      if (Math.abs(wound) >= 6 * Math.PI) { wound = 0; last = null; play(); }
+    });
   }
 
   // Melting point: the letters drip on hover
