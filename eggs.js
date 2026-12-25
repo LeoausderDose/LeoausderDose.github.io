@@ -168,28 +168,30 @@
     svg.setAttribute("class", "egg-dna");
     svg.setAttribute("viewBox", "0 -8 120 52");
     svg.setAttribute("aria-hidden", "true");
+    var group = document.createElementNS(NS, "g");
+    svg.appendChild(group);
     var strands = [1, -1].map(function (sign) {
       var p = document.createElementNS(NS, "path");
       if (sign < 0) p.setAttribute("class", "second");
-      svg.appendChild(p);
+      group.appendChild(p);
       return { sign: sign, path: p };
     });
     btn.parentNode.insertBefore(svg, btn);
 
     var straight = [[0, 34], [120, 34]];
     // Left tail, up one side of the plectoneme, end loop, down the other, right tail
-    var buckled = (function () {
-      var pts = [[0, 34]], H = 30, i;
-      var x = function (h) { return 7 * Math.cos(2 * Math.PI * h / H); };
+    var buckled = function (g) {
+      var pts = [[0, 34]], H = 30 * g, R = 7 * g, i;
+      var x = function (h) { return R * Math.cos(2 * Math.PI * (H ? h / H : 0)); };
       for (i = 0; i <= 50; i++) pts.push([60 - x(H * i / 50), 34 - H * i / 50]);
       for (i = 1; i < 16; i++) {
         var t = Math.PI * i / 16;
-        pts.push([60 - 7 * Math.cos(t), 34 - H - 7 * Math.sin(t)]);
+        pts.push([60 - R * Math.cos(t), 34 - H - R * Math.sin(t)]);
       }
       for (i = 50; i >= 0; i--) pts.push([60 + x(H * i / 50), 34 - H * i / 50]);
       pts.push([120, 34]);
       return pts;
-    })();
+    };
 
     // Resample the backbone, round off its corners, then offset sideways by a sine
     var strand = function (backbone, halfWave, sign) {
@@ -217,14 +219,33 @@
       }).join("");
     };
 
+    var draw = function (backbone) {
+      strands.forEach(function (st) {
+        st.path.setAttribute("d", strand(backbone, 120 / Math.min(turns, 9), st.sign));
+      });
+    };
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var frame = null, timer = null;
+
     btn.addEventListener("click", function () {
       turns = turns >= 10 ? 1 : turns + 1;
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
       svg.classList.add("on");
-      var backbone = turns >= 10 ? buckled : straight;
-      var halfWave = 120 / Math.min(turns, 9);
-      strands.forEach(function (st) {
-        st.path.setAttribute("d", strand(backbone, halfWave, st.sign));
-      });
+      // Centred on the line until it buckles, then it drifts down to make room
+      group.classList.toggle("low", turns >= 10);
+      draw(straight);
+      if (turns < 10) return;
+      timer = setTimeout(function () {
+        var t0 = null;
+        var grow = function (now) {
+          if (t0 === null) t0 = now;
+          var t = calm ? 1 : Math.min(1, (now - t0) / 1400);
+          draw(buckled(t * t * (3 - 2 * t)));
+          if (t < 1) frame = requestAnimationFrame(grow);
+        };
+        frame = requestAnimationFrame(grow);
+      }, calm ? 0 : 800);
     });
   }
 
