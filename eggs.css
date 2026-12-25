@@ -26,22 +26,8 @@ footer p { display: flex; align-items: center; }
 .egg-melt span { display: inline-block; transition: transform 1.2s ease-in; }
 .p-title a:hover .egg-melt span { transform: translateY(var(--drip)) scaleY(1.15); }
 
-.egg-frame { display: block; position: relative; overflow: hidden; border-radius: 4px; cursor: crosshair; }
-.egg-rings, .egg-roi, .egg-xyz { position: absolute; pointer-events: none; opacity: 0; transition: opacity .3s; }
-.egg-frame.on > span { opacity: 1; }
-.egg-rings {
-  inset: 0;
-  background: repeating-radial-gradient(circle at var(--x) var(--y),
-    rgba(255,255,255,.45) 0, transparent calc(var(--ring) / 2),
-    rgba(0,0,0,.4) var(--ring), transparent calc(var(--ring) * 1.5), rgba(255,255,255,.45) calc(var(--ring) * 2));
-  -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 0, transparent 75px);
-  mask-image: radial-gradient(circle at var(--x) var(--y), #000 0, transparent 75px);
-}
-.egg-roi { left: calc(var(--x) - 45px); top: calc(var(--y) - 45px); width: 90px; height: 90px; border: 1px solid #7dffa0; }
-.egg-xyz {
-  left: 6px; bottom: 6px; padding: 0 6px; border-radius: 3px; white-space: pre;
-  font: .7rem/1.6 ui-monospace, Menlo, monospace; color: #7dffa0; background: rgba(0,0,0,.65);
-}
+.portrait { position: relative; }
+.egg-art { position: absolute; pointer-events: none; max-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .egg-dot span { transform: none !important; }
