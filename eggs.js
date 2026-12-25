@@ -317,16 +317,21 @@
       }
       s.fill();
 
+      // B-form proportions: pitch / diameter is about 1.7, right-handed
+      var TURNS = 2.2, PAIRS = Math.round(10.5 * TURNS), GROOVE = 0.72 * Math.PI;
+      var LEN = H + 80, R = LEN / TURNS / 1.7 / 2;
       var dots = [];
       for (var y = 0; y + D <= H; y += D) {
         for (var x = 0; x + D <= W; x += D) {
-          var u = Math.random(), rung = Math.random() < 0.25;
+          var u = Math.random(), rung = Math.random() < 0.3;
           dots.push({
             x: x, y: y, u: u,
-            strand: Math.random() < 0.5 ? 0 : Math.PI,
-            // rung dots sit on evenly spaced base pairs between the two strands
-            rung: rung ? Math.random() * 2 - 1 : null,
-            ur: (Math.floor(u * 24) + 0.5) / 24,
+            // B-DNA: the strands are about 130 degrees apart, not 180,
+            // which gives one narrow (minor) and one wide (major) groove
+            strand: Math.random() < 0.5 ? 0 : GROOVE,
+            // base-pair dots lie between the strands; 10.5 pairs per turn
+            rung: rung ? Math.random() : null,
+            ur: (Math.floor(u * PAIRS) + 0.5) / PAIRS,
             a: Math.random() * 2 * Math.PI, r: 20 + Math.random() * 60,
             jx: Math.random() * 6 - 3, jy: Math.random() * 6 - 3,
             delay: Math.random() * 0.6
@@ -350,7 +355,7 @@
       var frame = function (now) {
         var t = (now - t0) / 1000;
         g.clearRect(0, 0, W + 2 * M, H + 2 * M);
-        dots.forEach(function (d) {
+        dots.map(function (d) {
           var cloud = ease((t - d.delay) / 1.4);
           var helix = ease((t - 1.6 - d.delay) / 1.8);
           var home = ease((t - 6.6 - d.delay) / 2.2);
@@ -359,10 +364,17 @@
           var y = d.y + cloud * d.r * Math.sin(d.a + t * 0.9);
 
           var v = d.rung === null ? d.u : d.ur;
-          var phase = v * 5 * Math.PI + t * 1.6;
-          var side = d.rung === null ? Math.cos(phase + d.strand) : d.rung * Math.cos(phase);
-          var depth = d.rung === null ? Math.sin(phase + d.strand) : d.rung * Math.sin(phase);
-          var hx = W / 2 + W * 0.3 * side + d.jx, hy = v * H + d.jy;
+          var phase = v * TURNS * 2 * Math.PI + t * 1.2;
+          var side, depth;
+          if (d.rung === null) {
+            side = Math.cos(phase + d.strand);
+            depth = Math.sin(phase + d.strand);
+          } else {
+            side = (1 - d.rung) * Math.cos(phase) + d.rung * Math.cos(phase + GROOVE);
+            depth = (1 - d.rung) * Math.sin(phase) + d.rung * Math.sin(phase + GROOVE);
+          }
+          var thick = d.rung === null ? 1.3 : 0.4;
+          var hx = W / 2 + R * side + d.jx * thick, hy = v * LEN - 40 + d.jy * thick;
 
           x += (hx - x) * helix;
           y += (hy - y) * helix;
@@ -370,9 +382,15 @@
           y += (d.y - y) * home;
 
           // dots at the back of the helix are smaller and fainter
-          var near = 1 + helix * (1 - home) * depth * 0.45;
-          g.globalAlpha = Math.min(1, 0.35 + 0.65 * near);
-          g.drawImage(sheet, d.x, d.y, D, D, M + x, M + y, D * near * 1.1, D * near * 1.1);
+          var shape = helix * (1 - home);
+          var near = 1 + shape * depth * 0.45;
+          if (d.rung !== null) near *= 1 - shape * 0.3;
+          return { d: d, x: x, y: y, z: shape * depth, near: near };
+        }).sort(function (p, q) {
+          return p.z - q.z; // back first, so the front strand covers it
+        }).forEach(function (p) {
+          g.globalAlpha = Math.min(1, 0.25 + 0.75 * p.near);
+          g.drawImage(sheet, p.d.x, p.d.y, D, D, M + p.x, M + p.y, D * p.near * 1.1, D * p.near * 1.1);
         });
         // cross-fade back to the sharp photo
         var fade = ease((t - 9.2) / 0.8);
