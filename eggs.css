@@ -2,18 +2,19 @@
 .egg-dot { background: none; border: 0; padding: 0 4px; cursor: pointer; }
 .egg-dot span { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
 
-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+footer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; }
 footer p { display: flex; align-items: center; }
-.egg-tether { position: relative; display: block; width: 260px; height: 24px; }
-.egg-line { position: absolute; left: 0; top: 12px; height: 1px; background: var(--rule); }
-.egg-bead {
-  position: absolute; top: 7px; width: 11px; height: 11px; margin-left: -5px; padding: 0;
-  border: 0; border-radius: 50%; background: var(--muted); cursor: grab; touch-action: none;
-}
+.egg-tether { display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; }
+.egg-tether svg { width: 80px; height: 190px; overflow: visible; }
+.egg-readout { min-width: 6em; text-align: right; white-space: nowrap; align-self: center; }
+.egg-strand { fill: none; stroke: var(--accent); stroke-width: 1; }
+.egg-strand.second { stroke: var(--muted); }
+.egg-surface { stroke: var(--rule); stroke-width: 3; }
+.egg-magnets rect { fill: var(--surface); stroke: var(--rule); }
+.egg-magnets text { fill: var(--muted); font-size: 9px; text-anchor: middle; }
+.egg-bead { fill: var(--muted); cursor: grab; touch-action: none; }
 .egg-bead:active { cursor: grabbing; }
-.egg-readout { position: absolute; left: 196px; top: 0; font-size: .85em; white-space: nowrap; }
-.egg-tether.lost .egg-line { display: none; }
-.egg-tether.lost .egg-bead { opacity: 0; }
+.egg-tether.lost .egg-strand, .egg-tether.lost .egg-bead { opacity: 0; }
 
 .egg-dna { width: 80px; height: 30px; align-self: center; margin: -4px 0; visibility: hidden; }
 .egg-dna.on { visibility: visible; }
