@@ -2,46 +2,79 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Leonhard Schatt - Homepage">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Leonhard Schatt: Kurzbeschreibung der Forschung und Position.">
   <title>Leonhard Schatt</title>
 </head>
 <body>
 
-  <nav>
-    <a href="#papers">Publikationen</a> |
-    <a href="#news">News</a>
-  </nav>
-
   <header>
-    <h1>Leonhard Schatt</h1>
-    <p>Kurze Vorstellung: aktuelle Position, Studium/Ausbildung, Betreuer und frühere Stationen.</p>
-    <p>
-      <a href="#">Google Scholar</a> |
-      <a href="#">GitHub</a> |
-      <a href="#">X / Twitter</a> |
-      <a href="mailto:name@example.com">E-Mail</a>
-    </p>
+    <nav aria-label="Abschnitte">
+      <a href="#papers">Publikationen</a>
+      <a href="#news">News</a>
+    </nav>
   </header>
 
-  <section>
-    <img src="assets/home/portrait.jpg" alt="Porträt">
-    <img src="assets/home/bild2.jpg" alt="Zweites Bild">
-  </section>
+  <main id="top">
 
-  <section id="papers">
-    <h2>Publikationen</h2>
-    <ul>
-      <li>Platzhalter fuer eine Publikation</li>
-    </ul>
-  </section>
+    <section class="hero">
+      <div>
+        <h1>Leonhard Schatt</h1>
+        <div class="bio">
+          <p class="lede">Aktuelle Position und Forschungsschwerpunkt in einem Satz.</p>
+          <p>Studium, Ausbildung, Betreuer und frühere Stationen.</p>
+        </div>
+        <div class="contact">
+          <a href="#">Google Scholar</a>
+          <a href="#">GitHub</a>
+          <a href="#">X / Twitter</a>
+          <a href="mailto:name@example.com">E-Mail</a>
+        </div>
+      </div>
+      <figure class="portrait">
+        <img src="assets/home/portrait.jpg" alt="Porträt von Leonhard Schatt">
+      </figure>
+    </section>
 
-  <section id="news">
-    <h2>News</h2>
-    <ul>
-      <li>Platzhalter fuer eine News-Meldung</li>
-    </ul>
-  </section>
+    <section id="papers">
+      <h2>Publikationen</h2>
+      <div class="filters" role="group" aria-label="Publikationen filtern">
+        <button type="button">Alle</button>
+        <button type="button">Bereich 1</button>
+        <button type="button">Bereich 2</button>
+      </div>
+      <ol class="papers">
+        <li class="paper">
+          <div class="p-meta">
+            <span class="venue">Journal oder Konferenz</span>
+            2026
+          </div>
+          <div>
+            <h3 class="p-title"><a href="#">Titel der Publikation</a></h3>
+            <p class="p-authors">Autorenliste, <span class="me">Leonhard Schatt</span></p>
+            <p class="p-tldr">Kurze Zusammenfassung der Publikation.</p>
+            <div class="p-links">
+              <a href="#">arXiv</a>
+              <a href="#">Code</a>
+              <a href="#">BibTeX</a>
+            </div>
+          </div>
+          <a class="p-thumb" href="#" tabindex="-1">
+            <img src="assets/home/paper1.jpg" alt="">
+          </a>
+        </li>
+      </ol>
+    </section>
+
+    <section id="news">
+      <h2>News</h2>
+      <dl class="news">
+        <dt>MM/JJJJ</dt>
+        <dd>Kurze News-Meldung mit <a href="#">Link</a>.</dd>
+      </dl>
+    </section>
+
+  </main>
 
   <footer>
     <p>&copy; 2026 Leonhard Schatt</p>
