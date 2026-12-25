@@ -36,11 +36,11 @@
     dot.addEventListener("blur", function () { amp = 4; jiggle(false); });
     dot.addEventListener("click", function () { amp = Math.max(0.4, amp / 2); jiggle(true); });
 
-    // Pull the bead: vertical magnetic tweezer. Surface below, magnets above.
+    // Magnetic tweezer: only the magnets move. Closer magnets, more force on the bead.
     // Force: Marko-Siggia worm-like chain, P = 50 nm, kT = 4.11 pN nm
     var tether = el("span", "egg-tether");
     var scene = document.createElementNS(NS, "svg");
-    scene.setAttribute("viewBox", "0 0 80 190");
+    scene.setAttribute("viewBox", "0 0 80 150");
     var shape = function (tag, cls, attrs) {
       var s = document.createElementNS(NS, tag);
       s.setAttribute("class", cls);
@@ -48,7 +48,14 @@
       scene.appendChild(s);
       return s;
     };
-    var magnets = shape("g", "egg-magnets", {});
+    var magnets = shape("g", "egg-magnets", { tabindex: 0, role: "slider",
+      "aria-label": "Magnet height (drag, or use the arrow keys)", "aria-orientation": "vertical",
+      "aria-valuemin": 0, "aria-valuemax": 100 });
+    var grab = document.createElementNS(NS, "rect");
+    grab.setAttribute("class", "egg-grab");
+    grab.setAttribute("x", 14); grab.setAttribute("y", -4);
+    grab.setAttribute("width", 52); grab.setAttribute("height", 23);
+    magnets.appendChild(grab);
     [[22, "N"], [42, "S"]].forEach(function (m) {
       var r = document.createElementNS(NS, "rect");
       r.setAttribute("x", m[0]); r.setAttribute("y", 1);
@@ -58,89 +65,94 @@
       t.textContent = m[1];
       magnets.append(r, t);
     });
-    var strandA = shape("path", "egg-strand", {});
-    var strandB = shape("path", "egg-strand second", {});
-    shape("line", "egg-surface", { x1: 8, x2: 72, y1: 181, y2: 181 });
-    var ball = shape("circle", "egg-bead", { cx: 40, r: 9, tabindex: 0, role: "button",
-      "aria-label": "Pull the bead upwards (drag, or use the arrow keys)" });
+    var dna = shape("path", "egg-strand", {});
+    shape("line", "egg-surface", { x1: 8, x2: 72, y1: 141, y2: 141 });
+    var ball = shape("circle", "egg-bead", { cx: 40, r: 9 });
     var readout = el("span", "egg-readout");
     readout.setAttribute("aria-live", "polite");
     tether.append(readout, scene);
     footer.parentNode.appendChild(tether);
 
-    var REST = 34, MAX = 136, BASE = 180;
-    var cur = REST, target = REST, start = null, lost = false, frame = null;
+    var REST = 16, MAX = 70, BASE = 140, TRAVEL = 43;
+    var mag = 0, z = 0, start = null, lost = false, frame = null;
     var slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.035;
-    var force = function (z) { return (4.11 / 50) * (1 / (4 * (1 - z) * (1 - z)) - 0.25 + z); };
-    var ext = function () { return Math.min((cur - REST) / (MAX - REST), 0.999); };
+    var force = function (x) { return (4.11 / 50) * (1 / (4 * (1 - x) * (1 - x)) - 0.25 + x); };
+    // Force grows exponentially as the magnets approach: 0.005 to 80 pN
+    var applied = function () { return 0.005 * Math.pow(16000, mag); };
+    var equilibrium = function (f) {
+      var lo = 0, hi = 0.999;
+      for (var i = 0; i < 30; i++) {
+        var mid = (lo + hi) / 2;
+        if (force(mid) < f) lo = mid; else hi = mid;
+      }
+      return lo;
+    };
 
     // The tangle shrinks as the relative extension z grows
     var draw = function () {
-      var slack = Math.pow(1 - ext(), 0.8);
+      var slack = Math.pow(1 - z, 0.8);
+      var cur = REST + z * (MAX - REST);
       var top = BASE - cur + 9, pts = [];
       for (var i = 0; i <= 160; i++) {
         var s = i / 160, env = Math.sqrt(Math.sin(Math.PI * s)) * slack;
         pts.push([
-          40 + env * (17 * Math.sin(5 * Math.PI * s) + 9 * Math.sin(13 * Math.PI * s + 1)),
-          Math.min(BASE - 3, BASE + (top - BASE) * s + env * (12 * Math.sin(11 * Math.PI * s) + 6 * Math.sin(7 * Math.PI * s + 2)))
+          40 + env * (11 * Math.sin(3 * Math.PI * s) + 6 * Math.sin(7 * Math.PI * s + 1)),
+          Math.min(BASE - 3, BASE + (top - BASE) * s + env * (7 * Math.sin(6 * Math.PI * s) + 4 * Math.sin(4 * Math.PI * s + 2)))
         ]);
       }
-      var a = "", b = "";
-      pts.forEach(function (p, i) {
-        var q = pts[Math.min(i + 1, 160)], r = pts[Math.max(i - 1, 0)];
-        var dx = q[0] - r[0], dy = q[1] - r[1], n = Math.hypot(dx, dy) || 1;
-        var o = 2.2 * Math.sin(2 * Math.PI * 12 * i / 160);
-        var nx = -dy / n * o, ny = dx / n * o, c = i ? "L" : "M";
-        a += c + (p[0] + nx).toFixed(1) + " " + (p[1] + ny).toFixed(1);
-        b += c + (p[0] - nx).toFixed(1) + " " + (p[1] - ny).toFixed(1);
-      });
-      strandA.setAttribute("d", a);
-      strandB.setAttribute("d", b);
+      dna.setAttribute("d", pts.map(function (p, i) {
+        return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+      }).join(""));
       ball.setAttribute("cy", BASE - cur);
-      magnets.setAttribute("transform", "translate(0 " + (14 * ext()).toFixed(1) + ")");
+      magnets.setAttribute("transform", "translate(0 " + (TRAVEL * mag).toFixed(1) + ")");
+      magnets.setAttribute("aria-valuenow", Math.round(100 * mag));
     };
     var tick = function () {
       frame = null;
-      cur += (target - cur) * slow;
-      if (Math.abs(target - cur) < 0.1) cur = target;
-      var f = force(ext());
+      var goal = equilibrium(applied());
+      z += (goal - z) * slow;
+      if (Math.abs(goal - z) < 0.001) z = goal;
       draw();
-      if (f > 65) {
+      if (force(z) > 65) {
         lost = true; start = null;
         tether.classList.add("lost");
         readout.textContent = "Tether lost.";
         setTimeout(function () {
-          lost = false; cur = target = REST;
+          lost = false; mag = 0; z = 0;
           tether.classList.remove("lost");
           readout.textContent = "";
           draw();
         }, 2000);
         return;
       }
-      readout.textContent = cur > REST + 0.5 ? f.toFixed(f < 1 ? 2 : 1) + " pN" : "";
-      if (cur !== target) frame = requestAnimationFrame(tick);
+      if (z !== goal) frame = requestAnimationFrame(tick);
     };
-    var pull = function (p) {
+    var move = function (m) {
       if (lost) return;
-      target = Math.min(MAX, Math.max(REST, p));
+      mag = Math.min(1, Math.max(0, m));
+      var f = applied();
+      readout.textContent = f.toFixed(f < 1 ? 2 : 1) + " pN";
+      magnets.setAttribute("aria-valuetext", readout.textContent);
+      draw();
       if (!frame) frame = requestAnimationFrame(tick);
     };
-    var release = function () { start = null; pull(REST); };
-    ball.addEventListener("pointerdown", function (e) {
+    // Screen pixels per unit of magnet travel
+    var px = function () { return TRAVEL * scene.getBoundingClientRect().height / 150; };
+    magnets.addEventListener("pointerdown", function (e) {
       if (lost) return;
       e.preventDefault();
-      start = e.clientY + target;
-      ball.setPointerCapture(e.pointerId);
+      start = e.clientY - mag * px();
+      magnets.setPointerCapture(e.pointerId);
     });
-    ball.addEventListener("pointermove", function (e) {
-      if (start !== null) pull(start - e.clientY);
+    magnets.addEventListener("pointermove", function (e) {
+      if (start !== null) move((e.clientY - start) / px());
     });
-    ball.addEventListener("pointerup", release);
-    ball.addEventListener("pointercancel", release);
-    ball.addEventListener("blur", release);
-    ball.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowUp") pull(target + 6);
-      else if (e.key === "ArrowDown") pull(target - 6);
+    var release = function () { start = null; };
+    magnets.addEventListener("pointerup", release);
+    magnets.addEventListener("pointercancel", release);
+    magnets.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") move(mag + 0.05);
+      else if (e.key === "ArrowUp") move(mag - 0.05);
       else return;
       e.preventDefault();
     });
