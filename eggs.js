@@ -40,7 +40,7 @@
     // Force: Marko-Siggia worm-like chain, P = 50 nm, kT = 4.11 pN nm
     var tether = el("span", "egg-tether");
     var scene = document.createElementNS(NS, "svg");
-    scene.setAttribute("viewBox", "0 0 80 132");
+    scene.setAttribute("viewBox", "0 0 80 112");
     var shape = function (tag, cls, attrs) {
       var s = document.createElementNS(NS, tag);
       s.setAttribute("class", cls);
@@ -66,7 +66,7 @@
       magnets.append(r, t);
     });
     var dna = shape("path", "egg-strand", {});
-    shape("line", "egg-surface", { x1: 8, x2: 72, y1: 123, y2: 123 });
+    shape("line", "egg-surface", { x1: 8, x2: 72, y1: 105, y2: 105 });
     var ball = shape("circle", "egg-bead", { cx: 40, r: 9 });
     // DNA and bead share a group, so they can leave the surface together
     var flyer = shape("g", "egg-flyer", {});
@@ -76,7 +76,7 @@
     tether.append(readout, scene);
     footer.parentNode.appendChild(tether);
 
-    var REST = 14, MAX = 54, BASE = 122, TRAVEL = 24;
+    var REST = 14, MAX = 46, BASE = 104, TRAVEL = 22;
     var mag = 0, z = 0, start = null, lost = false, frame = null;
     var slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.08;
     var force = function (x) { return (4.11 / 50) * (1 / (4 * (1 - x) * (1 - x)) - 0.25 + x); };
@@ -135,7 +135,7 @@
       if (!lost && !frame) frame = requestAnimationFrame(tick);
     };
     // Screen pixels per unit of magnet travel
-    var px = function () { return TRAVEL * scene.getBoundingClientRect().height / 132; };
+    var px = function () { return TRAVEL * scene.getBoundingClientRect().height / 112; };
     magnets.addEventListener("pointerdown", function (e) {
       e.preventDefault();
       start = e.clientY - mag * px();
@@ -431,11 +431,16 @@
     var parts = full.split("Melting Point");
     var melt = el("span", "egg-melt");
     melt.setAttribute("aria-hidden", "true");
-    "Melting Point".split("").forEach(function (c, i) {
-      if (c === " ") { melt.appendChild(document.createTextNode(" ")); return; }
-      var s = el("span", null, c);
-      s.style.setProperty("--drip", (2 + (i * 5) % 7) + "px");
-      melt.appendChild(s);
+    var i = 0;
+    "Melting Point".split(" ").forEach(function (word, n) {
+      if (n) melt.appendChild(document.createTextNode(" "));
+      var w = el("span", "egg-word");
+      word.split("").forEach(function (c) {
+        var s = el("span", "egg-drop", c);
+        s.style.setProperty("--drip", (2 + (i++ * 5) % 7) + "px");
+        w.appendChild(s);
+      });
+      melt.appendChild(w);
     });
     link.setAttribute("aria-label", full);
     link.textContent = parts[0];
