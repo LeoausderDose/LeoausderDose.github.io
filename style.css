@@ -99,3 +99,7 @@ footer { color: var(--muted); font-size: .85em; padding-top: 16px; padding-botto
   .news dt { padding-bottom: 0; }
   .news dd { border-top: 0; padding-top: 4px; }
 }
+
+/* Kontakt-Icons */
+.contact a { display: inline-flex; align-items: center; gap: 7px; }
+.icon { width: 1.1em; height: 1.1em; flex: none; }
