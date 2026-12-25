@@ -159,38 +159,72 @@
     draw();
   }
 
-  // Supercoiling: each theme toggle adds a turn, the tenth one buckles
+  // Supercoiling: each theme toggle adds a twist, the tenth one buckles.
+  // Both strands wind around one backbone, so the helix survives the buckling.
   var btn = document.getElementById("theme-btn");
   if (btn) {
     var turns = 0;
     var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "egg-dna");
-    svg.setAttribute("viewBox", "0 0 80 30");
+    svg.setAttribute("viewBox", "0 -8 120 52");
     svg.setAttribute("aria-hidden", "true");
-    var path = document.createElementNS(NS, "path");
-    svg.appendChild(path);
+    var strands = [1, -1].map(function (sign) {
+      var p = document.createElementNS(NS, "path");
+      if (sign < 0) p.setAttribute("class", "second");
+      svg.appendChild(p);
+      return { sign: sign, path: p };
+    });
     btn.parentNode.insertBefore(svg, btn);
-    var strand = function (sign) {
-      var d = "";
-      for (var x = 0; x <= 80; x++) {
-        var y = 22 + sign * 5 * Math.sin(Math.PI * turns * x / 80);
-        d += (x ? "L" : "M") + x + " " + y.toFixed(1);
+
+    var straight = [[0, 34], [120, 34]];
+    // Left tail, up one side of the plectoneme, end loop, down the other, right tail
+    var buckled = (function () {
+      var pts = [[0, 34]], H = 30, i;
+      var x = function (h) { return 7 * Math.cos(2 * Math.PI * h / H); };
+      for (i = 0; i <= 50; i++) pts.push([60 - x(H * i / 50), 34 - H * i / 50]);
+      for (i = 1; i < 16; i++) {
+        var t = Math.PI * i / 16;
+        pts.push([60 - 7 * Math.cos(t), 34 - H - 7 * Math.sin(t)]);
       }
-      return d;
-    };
-    var plectoneme = function () {
-      var a = "M0 22L32 22", b = "M80 22L48 22";
-      for (var i = 0; i <= 20; i++) {
-        var y = 22 - i, s = 5 * Math.sin(Math.PI * i / 5);
-        a += "L" + (40 - 8 * (i === 0) + s).toFixed(1) + " " + y;
-        b += "L" + (40 + 8 * (i === 0) - s).toFixed(1) + " " + y;
+      for (i = 50; i >= 0; i--) pts.push([60 + x(H * i / 50), 34 - H * i / 50]);
+      pts.push([120, 34]);
+      return pts;
+    })();
+
+    // Resample the backbone, round off its corners, then offset sideways by a sine
+    var strand = function (backbone, halfWave, sign) {
+      var pts = [backbone[0]];
+      for (var i = 1; i < backbone.length; i++) {
+        var p = backbone[i - 1], q = backbone[i];
+        var n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.6);
+        for (var k = 1; k <= n; k++) {
+          pts.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]);
+        }
       }
-      return a + b;
+      var last = pts.length - 1;
+      var smooth = pts.map(function (_, i) {
+        var w = Math.min(5, i, last - i), x = 0, y = 0;
+        for (var k = i - w; k <= i + w; k++) { x += pts[k][0]; y += pts[k][1]; }
+        return [x / (2 * w + 1), y / (2 * w + 1)];
+      });
+      var s = 0;
+      return smooth.map(function (p, i) {
+        var q = smooth[Math.min(i + 1, last)], r = smooth[Math.max(i - 1, 0)];
+        var dx = q[0] - r[0], dy = q[1] - r[1], len = Math.hypot(dx, dy) || 1;
+        if (i) s += Math.hypot(p[0] - r[0], p[1] - r[1]);
+        var o = sign * 2.2 * Math.sin(Math.PI * s / halfWave);
+        return (i ? "L" : "M") + (p[0] - dy / len * o).toFixed(1) + " " + (p[1] + dx / len * o).toFixed(1);
+      }).join("");
     };
+
     btn.addEventListener("click", function () {
       turns = turns >= 10 ? 1 : turns + 1;
       svg.classList.add("on");
-      path.setAttribute("d", turns >= 10 ? plectoneme() : strand(1) + strand(-1));
+      var backbone = turns >= 10 ? buckled : straight;
+      var halfWave = 120 / Math.min(turns, 9);
+      strands.forEach(function (st) {
+        st.path.setAttribute("d", strand(backbone, halfWave, st.sign));
+      });
     });
   }
 

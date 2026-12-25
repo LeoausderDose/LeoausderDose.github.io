@@ -16,9 +16,10 @@ footer p { display: flex; align-items: center; }
 .egg-magnets .egg-grab { fill: transparent; stroke: none; }
 .egg-tether.lost .egg-strand, .egg-tether.lost .egg-bead { opacity: 0; }
 
-.egg-dna { width: 80px; height: 30px; align-self: center; margin: -4px 0; visibility: hidden; }
+.egg-dna { width: 144px; height: 62px; align-self: center; margin: -19px 0; visibility: hidden; }
 .egg-dna.on { visibility: visible; }
 .egg-dna path { fill: none; stroke: var(--accent); stroke-width: 1.2; }
+.egg-dna path.second { stroke: var(--muted); }
 
 .egg-word { display: inline-block; white-space: nowrap; }
 .egg-glyph { display: inline-block; transition: transform .6s ease-in-out; }
