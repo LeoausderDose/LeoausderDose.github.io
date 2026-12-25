@@ -1,0 +1,36 @@
+/* Easter eggs */
+.egg-dot { background: none; border: 0; padding: 0 4px; cursor: pointer; }
+.egg-dot span { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+footer p { display: flex; align-items: center; }
+.egg-tether { position: relative; display: block; width: 260px; height: 24px; }
+.egg-line { position: absolute; left: 0; top: 12px; height: 1px; background: var(--rule); }
+.egg-bead {
+  position: absolute; top: 7px; width: 11px; height: 11px; margin-left: -5px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--muted); cursor: grab; touch-action: none;
+}
+.egg-bead:active { cursor: grabbing; }
+.egg-readout { position: absolute; left: 196px; top: 0; font-size: .85em; white-space: nowrap; }
+.egg-tether.lost .egg-line { display: none; }
+.egg-tether.lost .egg-bead { opacity: 0; }
+
+.egg-dna { width: 80px; height: 30px; align-self: center; margin: -4px 0; visibility: hidden; }
+.egg-dna.on { visibility: visible; }
+.egg-dna path { fill: none; stroke: var(--accent); stroke-width: 1.2; }
+
+.egg-turner {
+  position: fixed; right: 20px; bottom: 64px; display: flex; align-items: center; gap: 8px;
+  color: var(--accent); opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.egg-turner.on { opacity: 1; }
+.egg-turner .glyph { display: inline-block; font-size: 2rem; line-height: 1; transition: transform .5s; }
+
+.egg-melt span { display: inline-block; transition: transform 1.2s ease-in; }
+.p-title a:hover .egg-melt span { transform: translateY(var(--drip)) scaleY(1.15); }
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-dot span { transform: none !important; }
+  .egg-turner .glyph, .egg-melt span { transition: none; }
+  .p-title a:hover .egg-melt span { transform: none; }
+}
