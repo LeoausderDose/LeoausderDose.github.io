@@ -5,7 +5,7 @@
 footer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; }
 footer p { display: flex; align-items: center; }
 .egg-tether { display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; }
-.egg-tether svg { width: 80px; height: 150px; overflow: visible; }
+.egg-tether svg { width: 80px; height: 132px; overflow: visible; }
 .egg-readout { min-width: 6em; text-align: right; white-space: nowrap; align-self: center; }
 .egg-strand { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .egg-surface { stroke: var(--rule); stroke-width: 3; }
@@ -14,7 +14,11 @@ footer p { display: flex; align-items: center; }
 .egg-bead { fill: var(--muted); }
 .egg-magnets { cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
 .egg-magnets .egg-grab { fill: transparent; stroke: none; }
-.egg-tether.lost .egg-strand, .egg-tether.lost .egg-bead { opacity: 0; }
+.egg-tether.lost .egg-bead { animation: egg-fly 1.4s cubic-bezier(.5, 0, .9, .5) forwards; }
+@keyframes egg-fly {
+  60% { opacity: 1; }
+  100% { transform: translate(14px, -420px); opacity: 0; visibility: hidden; }
+}
 
 .egg-dna { width: 144px; height: 62px; align-self: center; margin: -19px 0; visibility: hidden; }
 .egg-dna.on { visibility: visible; }
@@ -33,6 +37,7 @@ footer p { display: flex; align-items: center; }
 .egg-art { position: absolute; pointer-events: none; max-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
+  .egg-tether.lost .egg-bead { animation-duration: .01s; }
   .egg-dna g { transition: none; }
   .egg-dot span { transform: none !important; }
   .egg-glyph, .egg-melt span { transition: none; }

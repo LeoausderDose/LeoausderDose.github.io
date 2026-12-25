@@ -40,7 +40,7 @@
     // Force: Marko-Siggia worm-like chain, P = 50 nm, kT = 4.11 pN nm
     var tether = el("span", "egg-tether");
     var scene = document.createElementNS(NS, "svg");
-    scene.setAttribute("viewBox", "0 0 80 150");
+    scene.setAttribute("viewBox", "0 0 80 132");
     var shape = function (tag, cls, attrs) {
       var s = document.createElementNS(NS, tag);
       s.setAttribute("class", cls);
@@ -66,19 +66,19 @@
       magnets.append(r, t);
     });
     var dna = shape("path", "egg-strand", {});
-    shape("line", "egg-surface", { x1: 8, x2: 72, y1: 141, y2: 141 });
+    shape("line", "egg-surface", { x1: 8, x2: 72, y1: 123, y2: 123 });
     var ball = shape("circle", "egg-bead", { cx: 40, r: 9 });
     var readout = el("span", "egg-readout");
     readout.setAttribute("aria-live", "polite");
     tether.append(readout, scene);
     footer.parentNode.appendChild(tether);
 
-    var REST = 16, MAX = 70, BASE = 140, TRAVEL = 43;
+    var REST = 14, MAX = 54, BASE = 122, TRAVEL = 24;
     var mag = 0, z = 0, start = null, lost = false, frame = null;
-    var slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.035;
+    var slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.08;
     var force = function (x) { return (4.11 / 50) * (1 / (4 * (1 - x) * (1 - x)) - 0.25 + x); };
-    // Force grows exponentially as the magnets approach: 0.005 to 80 pN
-    var applied = function () { return 0.005 * Math.pow(16000, mag); };
+    // Force grows exponentially as the magnets approach: 0.02 to 120 pN
+    var applied = function () { return 0.02 * Math.pow(6000, mag); };
     var equilibrium = function (f) {
       var lo = 0, hi = 0.999;
       for (var i = 0; i < 30; i++) {
@@ -103,43 +103,38 @@
       dna.setAttribute("d", pts.map(function (p, i) {
         return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
       }).join(""));
-      ball.setAttribute("cy", BASE - cur);
+      if (!lost) ball.setAttribute("cy", BASE - cur);
       magnets.setAttribute("transform", "translate(0 " + (TRAVEL * mag).toFixed(1) + ")");
       magnets.setAttribute("aria-valuenow", Math.round(100 * mag));
     };
     var tick = function () {
       frame = null;
-      var goal = equilibrium(applied());
+      // After rupture the loose end of the DNA recoils, whatever the magnets do
+      var goal = lost ? 0 : equilibrium(applied());
       z += (goal - z) * slow;
       if (Math.abs(goal - z) < 0.001) z = goal;
       draw();
-      if (force(z) > 65) {
-        lost = true; start = null;
+      if (!lost && force(z) > 65) {
+        // The bead flies off to the magnets and does not come back
+        lost = true;
         tether.classList.add("lost");
         readout.textContent = "Tether lost.";
-        setTimeout(function () {
-          lost = false; mag = 0; z = 0;
-          tether.classList.remove("lost");
-          readout.textContent = "";
-          draw();
-        }, 2000);
-        return;
       }
-      if (z !== goal) frame = requestAnimationFrame(tick);
+      if (lost ? z > 0 : z !== goal) frame = requestAnimationFrame(tick);
     };
     var move = function (m) {
-      if (lost) return;
       mag = Math.min(1, Math.max(0, m));
-      var f = applied();
-      readout.textContent = f.toFixed(f < 1 ? 2 : 1) + " pN";
+      if (!lost) {
+        var f = applied();
+        readout.textContent = f.toFixed(f < 1 ? 2 : 1) + " pN";
+      }
       magnets.setAttribute("aria-valuetext", readout.textContent);
       draw();
       if (!frame) frame = requestAnimationFrame(tick);
     };
     // Screen pixels per unit of magnet travel
-    var px = function () { return TRAVEL * scene.getBoundingClientRect().height / 150; };
+    var px = function () { return TRAVEL * scene.getBoundingClientRect().height / 132; };
     magnets.addEventListener("pointerdown", function (e) {
-      if (lost) return;
       e.preventDefault();
       start = e.clientY - mag * px();
       magnets.setPointerCapture(e.pointerId);
