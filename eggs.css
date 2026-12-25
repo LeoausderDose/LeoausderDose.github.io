@@ -5,15 +5,15 @@
 footer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; }
 footer p { display: flex; align-items: center; }
 .egg-tether { display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; }
-.egg-tether svg { width: 80px; height: 190px; overflow: visible; }
+.egg-tether svg { width: 80px; height: 150px; overflow: visible; }
 .egg-readout { min-width: 6em; text-align: right; white-space: nowrap; align-self: center; }
-.egg-strand { fill: none; stroke: var(--accent); stroke-width: 1; }
-.egg-strand.second { stroke: var(--muted); }
+.egg-strand { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .egg-surface { stroke: var(--rule); stroke-width: 3; }
 .egg-magnets rect { fill: var(--surface); stroke: var(--rule); }
 .egg-magnets text { fill: var(--muted); font-size: 9px; text-anchor: middle; }
-.egg-bead { fill: var(--muted); cursor: grab; touch-action: none; }
-.egg-bead:active { cursor: grabbing; }
+.egg-bead { fill: var(--muted); }
+.egg-magnets { cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+.egg-magnets .egg-grab { fill: transparent; stroke: none; }
 .egg-tether.lost .egg-strand, .egg-tether.lost .egg-bead { opacity: 0; }
 
 .egg-dna { width: 80px; height: 30px; align-self: center; margin: -4px 0; visibility: hidden; }
