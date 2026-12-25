@@ -13,7 +13,7 @@
   console.log("F = k_B T L / \u27e8\u03b4x\u00b2\u27e9\nYou found the calibration.");
 
   var footer = document.querySelector("footer p");
-  if (footer) {
+  if (footer) (function () {
     // Brownian full stop: jiggles on hover, a click applies force
     var dot = el("button", "egg-dot");
     dot.type = "button";
@@ -157,12 +157,12 @@
       e.preventDefault();
     });
     draw();
-  }
+  })();
 
   // Supercoiling: each theme toggle adds a twist, the tenth one buckles.
   // Both strands wind around one backbone, so the helix survives the buckling.
   var btn = document.getElementById("theme-btn");
-  if (btn) {
+  if (btn) (function () {
     var turns = 0;
     var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "egg-dna");
@@ -247,12 +247,12 @@
         frame = requestAnimationFrame(grow);
       }, calm ? 0 : 800);
     });
-  }
+  })();
 
   // Type "hv" and the letters of the name turn, always clockwise.
   // Two half turns make a full circle.
   var name = document.querySelector(".hero h1");
-  if (name) {
+  if (name) (function () {
     var letters = [], typed = "", angle = 0, busy = false;
     var text = name.textContent.trim();
     name.setAttribute("aria-label", text);
@@ -284,12 +284,12 @@
       setTimeout(step, 1800);
       setTimeout(function () { busy = false; }, 3200);
     });
-  }
+  })();
 
   // Rotating magnets: circle the pointer three times around the portrait.
   // The photo dissolves into dots, winds into a DNA helix and comes back.
   var img = document.querySelector(".portrait img");
-  if (img && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (img && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) (function () {
     var wound = 0, last = null, lastT = 0, running = false;
 
     var ease = function (t) {
@@ -407,11 +407,11 @@
       last = angle; lastT = now;
       if (Math.abs(wound) >= 6 * Math.PI) { wound = 0; last = null; play(); }
     });
-  }
+  })();
 
   // Melting point: the letters drip on hover
   var link = document.querySelector('.p-title a[href*="2024GL109751"]');
-  if (link && link.textContent.indexOf("Melting Point") !== -1) {
+  if (link && link.textContent.indexOf("Melting Point") !== -1) (function () {
     var full = link.textContent;
     var parts = full.split("Melting Point");
     var melt = el("span", "egg-melt");
@@ -425,5 +425,5 @@
     link.setAttribute("aria-label", full);
     link.textContent = parts[0];
     link.append(melt, parts[1]);
-  }
+  })();
 })();
