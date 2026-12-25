@@ -231,6 +231,33 @@
     });
   }
 
+  // Bead tracking: hovering over the portrait shows rings, a tracking box and x, y, z.
+  // The rings widen with "height", as in a look-up table. The numbers are just for show.
+  var img = document.querySelector(".portrait img");
+  if (img) {
+    var frame = el("span", "egg-frame");
+    img.parentNode.insertBefore(frame, img);
+    var rings = el("span", "egg-rings");
+    var roi = el("span", "egg-roi");
+    var xyz = el("span", "egg-xyz");
+    [rings, roi, xyz].forEach(function (n) { n.setAttribute("aria-hidden", "true"); });
+    frame.append(img, rings, roi, xyz);
+    var track = function (e) {
+      var r = frame.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top, z = 1 - y / r.height;
+      frame.style.setProperty("--x", x + "px");
+      frame.style.setProperty("--y", y + "px");
+      frame.style.setProperty("--ring", (7 + 9 * z).toFixed(1) + "px");
+      xyz.textContent = "x " + x.toFixed(0) + "  y " + y.toFixed(0) + "  z " + (0.5 + 3 * z).toFixed(2) + " \u00b5m";
+      frame.classList.add("on");
+    };
+    var off = function () { frame.classList.remove("on"); };
+    frame.addEventListener("pointermove", track);
+    frame.addEventListener("pointerdown", track);
+    frame.addEventListener("pointerleave", off);
+    frame.addEventListener("pointercancel", off);
+  }
+
   // Melting point: the letters drip on hover
   var link = document.querySelector('.p-title a[href*="2024GL109751"]');
   if (link && link.textContent.indexOf("Melting Point") !== -1) {
