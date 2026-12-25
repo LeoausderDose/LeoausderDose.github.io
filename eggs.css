@@ -20,6 +20,8 @@ footer p { display: flex; align-items: center; }
 .egg-dna.on { visibility: visible; }
 .egg-dna path { fill: none; stroke: var(--accent); stroke-width: 1.2; }
 .egg-dna path.second { stroke: var(--muted); }
+.egg-dna g { transform: translateY(-16px); transition: transform .8s ease-in-out; }
+.egg-dna g.low { transform: translateY(0); }
 
 .egg-word { display: inline-block; white-space: nowrap; }
 .egg-glyph { display: inline-block; transition: transform .6s ease-in-out; }
@@ -31,6 +33,7 @@ footer p { display: flex; align-items: center; }
 .egg-art { position: absolute; pointer-events: none; max-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
+  .egg-dna g { transition: none; }
   .egg-dot span { transform: none !important; }
   .egg-glyph, .egg-melt span { transition: none; }
   .p-title a:hover .egg-melt span { transform: none; }
