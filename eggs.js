@@ -407,7 +407,9 @@
           if (d.rung !== null) near *= 1 - shape * 0.3;
           return { d: d, x: x, y: y, z: shape * depth, near: near };
         }).sort(function (p, q) {
-          return p.z - q.z; // back first, so the front strand covers it
+          // Back half first, so the front strand covers it. Within each half the order
+          // stays fixed: sorting by exact depth makes overlapping dots swap and flicker.
+          return (p.z >= 0) - (q.z >= 0);
         }).forEach(function (p) {
           g.globalAlpha = Math.min(1, 0.25 + 0.75 * p.near);
           g.drawImage(sheet, p.d.x, p.d.y, D, D, M + p.x, M + p.y, D * p.near * 1.1, D * p.near * 1.1);
