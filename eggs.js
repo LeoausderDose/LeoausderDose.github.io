@@ -156,11 +156,10 @@
     draw();
   })();
 
-  // Supercoiling: each theme toggle adds a twist, the tenth one buckles.
+  // Supercoiling: twisted DNA in the dark theme, a supercoil in the light theme.
   // Both strands wind around one backbone, so the helix survives the buckling.
   var btn = document.getElementById("theme-btn");
   if (btn) (function () {
-    var turns = 0;
     var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "egg-dna");
     svg.setAttribute("viewBox", "0 -8 120 52");
@@ -216,33 +215,47 @@
       }).join("");
     };
 
-    var draw = function (backbone) {
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var isLight = function () { return document.documentElement.dataset.theme === "light"; };
+    var amount = 0, frame = null, timer = null;
+
+    // amount: 0 is relaxed, 1 is fully supercoiled
+    var draw = function () {
+      var backbone = amount > 0 ? buckled(amount * amount * (3 - 2 * amount)) : straight;
       strands.forEach(function (st) {
-        st.path.setAttribute("d", strand(backbone, 120 / Math.min(turns, 9), st.sign));
+        st.path.setAttribute("d", strand(backbone, 13, st.sign));
       });
     };
-    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var frame = null, timer = null;
+    var run = function (target, done) {
+      var last = null;
+      var tick = function (now) {
+        var dt = last === null ? 0 : (now - last) / 1200;
+        last = now;
+        amount = target > amount ? Math.min(target, amount + dt) : Math.max(target, amount - dt);
+        if (calm) amount = target;
+        draw();
+        if (amount !== target) frame = requestAnimationFrame(tick);
+        else if (done) done();
+      };
+      frame = requestAnimationFrame(tick);
+    };
+
+    // Set the starting state without animation
+    amount = isLight() ? 1 : 0;
+    group.classList.toggle("low", isLight());
+    draw();
 
     btn.addEventListener("click", function () {
-      turns = turns >= 10 ? 1 : turns + 1;
       clearTimeout(timer);
       cancelAnimationFrame(frame);
-      svg.classList.add("on");
-      // Centred on the line until it buckles, then it drifts down to make room
-      group.classList.toggle("low", turns >= 10);
-      draw(straight);
-      if (turns < 10) return;
-      timer = setTimeout(function () {
-        var t0 = null;
-        var grow = function (now) {
-          if (t0 === null) t0 = now;
-          var t = calm ? 1 : Math.min(1, (now - t0) / 1400);
-          draw(buckled(t * t * (3 - 2 * t)));
-          if (t < 1) frame = requestAnimationFrame(grow);
-        };
-        frame = requestAnimationFrame(grow);
-      }, calm ? 0 : 800);
+      if (isLight()) {
+        // first drift down, then supercoil
+        group.classList.add("low");
+        timer = setTimeout(function () { run(1); }, calm ? 0 : 600);
+      } else {
+        // first relax, then drift back to the middle of the line
+        run(0, function () { group.classList.remove("low"); });
+      }
     });
   })();
 
