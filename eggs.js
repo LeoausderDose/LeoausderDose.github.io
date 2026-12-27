@@ -40,7 +40,7 @@
     // Force: Marko-Siggia worm-like chain, P = 50 nm, kT = 4.11 pN nm
     var tether = el("span", "egg-tether");
     var scene = document.createElementNS(NS, "svg");
-    scene.setAttribute("viewBox", "0 0 80 112");
+    scene.setAttribute("viewBox", "0 -6 80 116");
     var shape = function (tag, cls, attrs) {
       var s = document.createElementNS(NS, tag);
       s.setAttribute("class", cls);
@@ -53,17 +53,23 @@
       "aria-valuemin": 0, "aria-valuemax": 100 });
     var grab = document.createElementNS(NS, "rect");
     grab.setAttribute("class", "egg-grab");
-    grab.setAttribute("x", 14); grab.setAttribute("y", -4);
-    grab.setAttribute("width", 52); grab.setAttribute("height", 23);
+    grab.setAttribute("x", 14); grab.setAttribute("y", -6);
+    grab.setAttribute("width", 52); grab.setAttribute("height", 34);
     magnets.appendChild(grab);
-    [[22, "N"], [42, "S"]].forEach(function (m) {
-      var r = document.createElementNS(NS, "rect");
-      r.setAttribute("x", m[0]); r.setAttribute("y", 1);
-      r.setAttribute("width", 16); r.setAttribute("height", 13);
-      var t = document.createElementNS(NS, "text");
-      t.setAttribute("x", m[0] + 8); t.setAttribute("y", 11);
-      t.textContent = m[1];
-      magnets.append(r, t);
+    // Two vertically magnetized magnets side by side, antiparallel
+    [[24, ["N", "S"]], [43, ["S", "N"]]].forEach(function (m) {
+      m[1].forEach(function (pole, half) {
+        var cls = pole === "N" ? "egg-n" : "egg-s";
+        var r = document.createElementNS(NS, "rect");
+        r.setAttribute("class", cls);
+        r.setAttribute("x", m[0]); r.setAttribute("y", -4 + 15 * half);
+        r.setAttribute("width", 13); r.setAttribute("height", 15);
+        var t = document.createElementNS(NS, "text");
+        t.setAttribute("class", cls + "-label");
+        t.setAttribute("x", m[0] + 6.5); t.setAttribute("y", 7 + 15 * half);
+        t.textContent = pole;
+        magnets.append(r, t);
+      });
     });
     var dna = shape("path", "egg-strand", {});
     shape("line", "egg-surface", { x1: 8, x2: 72, y1: 105, y2: 105 });
@@ -73,10 +79,11 @@
     flyer.append(dna, ball);
     var readout = el("span", "egg-readout");
     readout.setAttribute("aria-live", "polite");
+    readout.textContent = "drag magnets";
     tether.append(readout, scene);
     footer.parentNode.appendChild(tether);
 
-    var REST = 14, MAX = 46, BASE = 104, TRAVEL = 22;
+    var REST = 24, MAX = 46, BASE = 104, TRAVEL = 20;
     var mag = 0, z = 0, start = null, lost = false, frame = null;
     var slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.08;
     var force = function (x) { return (4.11 / 50) * (1 / (4 * (1 - x) * (1 - x)) - 0.25 + x); };
@@ -135,7 +142,7 @@
       if (!lost && !frame) frame = requestAnimationFrame(tick);
     };
     // Screen pixels per unit of magnet travel
-    var px = function () { return TRAVEL * scene.getBoundingClientRect().height / 112; };
+    var px = function () { return TRAVEL * scene.getBoundingClientRect().height / 116; };
     magnets.addEventListener("pointerdown", function (e) {
       e.preventDefault();
       start = e.clientY - mag * px();
