@@ -64,9 +64,10 @@ header nav, main > section, footer {
 
 /* Navigation */
 header nav { border-bottom: 1px solid var(--rule); }
-header nav { display: flex; justify-content: flex-end; gap: 24px; padding-top: 14px; padding-bottom: 14px; }
+header nav { display: flex; justify-content: flex-end; align-items: center; gap: 24px; padding-top: 14px; padding-bottom: 14px; }
 header nav a { color: var(--muted); text-decoration: none; }
 header nav a:hover { color: var(--fg); }
+header nav .brand { margin-right: auto; color: var(--fg); font-weight: 600; letter-spacing: .04em; }
 
 /* Hero: Text links, Porträt rechts */
 .hero {
@@ -75,7 +76,7 @@ header nav a:hover { color: var(--fg); }
   gap: 48px;
   align-items: start;
   padding-top: 72px;
-  padding-bottom: 56px;
+  padding-bottom: 48px;
 }
 .hero h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); margin-bottom: 22px; }
 .lede { font-size: 1.2em; }
@@ -124,10 +125,14 @@ h2 { font-size: 2rem; margin-bottom: 24px; }
 
 :root:not([data-theme="light"]) .p-thumb img { filter: brightness(.88); }
 
+.paper:last-child { padding-bottom: 0; }
+
 /* News */
-.news { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0; margin: 0; }
+.news { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 0; margin: 0; }
 .news dt, .news dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--rule); }
 .news dt { color: var(--muted); padding-right: 28px; }
+
+.news dt:last-of-type, .news dd:last-of-type { padding-bottom: 0; }
 
 footer { color: var(--muted); font-size: .92em; padding-top: 0; padding-bottom: 8px; }
 footer p { margin: 0; }
@@ -147,8 +152,6 @@ footer p { margin: 0; }
 .icon { width: 1.1em; height: 1.1em; flex: none; }
 .contact a { text-decoration: none; }
 .contact a:hover, .contact a:focus-visible { text-decoration: underline; }
-.contact::after { content: ""; order: 1; flex-basis: 100%; }
-.contact a[href^="mailto:"] { order: 2; }
 
 /* Theme-Knopf */
 #theme-btn {
@@ -162,3 +165,6 @@ footer p { margin: 0; }
   cursor: pointer;
 }
 #theme-btn:hover { color: var(--fg); border-color: var(--muted); }
+#theme-btn { display: inline-grid; place-items: center; width: 32px; height: 30px; padding: 0; }
+#theme-btn .moon, :root[data-theme="light"] #theme-btn .sun { display: none; }
+:root[data-theme="light"] #theme-btn .moon { display: block; }
