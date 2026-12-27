@@ -35,7 +35,7 @@ footer p { display: flex; align-items: baseline; }
 .egg-glyph { display: inline-block; transition: transform .6s ease-in-out; }
 
 .egg-melt .egg-drop { display: inline-block; transition: transform 1.2s ease-in; }
-.p-title a:hover .egg-melt .egg-drop { transform: translateY(var(--drip)) scaleY(1.15); }
+.p-title a:hover .egg-melt .egg-drop { transform: translateY(var(--drip)) scaleY(1.15); transition-delay: 3s; }
 
 .portrait { position: relative; }
 .egg-art { position: absolute; pointer-events: none; max-width: none; }
