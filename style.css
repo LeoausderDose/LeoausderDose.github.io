@@ -169,3 +169,12 @@ footer p { margin: 0; }
 #theme-btn { display: inline-grid; place-items: center; width: 32px; height: 30px; padding: 0; }
 #theme-btn .moon, :root[data-theme="light"] #theme-btn .sun { display: none; }
 :root[data-theme="light"] #theme-btn .moon { display: block; }
+
+/* Impressum und Datenschutz */
+.legal { padding-top: 48px; padding-bottom: 48px; }
+.legal p { max-width: 70ch; }
+.legal h1 { font-size: 2.6rem; margin-bottom: 24px; }
+.legal h2 { font-size: 1.4rem; margin: 32px 0 0; }
+footer { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; }
+.legal-links { display: flex; gap: 16px; }
+.legal-links a { color: var(--muted); }
